@@ -60,6 +60,16 @@ def find_account():
         if me.get("instagram_business_account"):
             igs = [me["instagram_business_account"]]
     aday = [a for a in igs if a.get("username") == HEDEF]
+    if not aday:  # reklam hesabına bağlı Instagram hesapları (ads_management izni)
+        ra = call("GET", "me/adaccounts", soft=True, fields="name")
+        for acc in ra.get("data", []):
+            for alan in ("connected_instagram_accounts", "instagram_accounts"):
+                r = call("GET", f"{acc['id']}/{alan}", soft=True, fields="id,username")
+                bulunan = [a.get("username") for a in r.get("data", [])]
+                TESHIS.append(f"{acc['id']}/{alan}: {bulunan or str(r.get('error',''))[:100]}")
+                aday += [a for a in r.get("data", []) if a.get("username") == HEDEF]
+            if aday: break
+        if not ra.get("data"): TESHIS.append(f"reklam hesabı yok: {str(ra.get('error',''))[:100]}")
     if not aday:  # hedef hesabı kullanıcı adından bul
         for kaynak in BILINEN_ID:
             r = call("GET", kaynak, soft=True, fields=f"business_discovery.username({HEDEF}){{id,username}}")
