@@ -1,7 +1,7 @@
 # Sonraki Bölüm Reels
 
 "Sonraki Bölüm" tarzında, izleyicinin yorumlarla yön verdiği interaktif hikâye Reels'leri üreten hat.
-İlk bölüm: **Büyük İkramiye** (`output/bolum-01-demo.mp4`, 35 sn, 1080×1920).
+İlk bölüm: **Büyük İkramiye** (`videolar/001-buyuk-ikramiye/video.mp4`, 35 sn, 1080×1920).
 
 ## Format nasıl çalışıyor
 
@@ -29,7 +29,7 @@ PROMPTS.md   seslendirme metni, ses ayarları, görsel promptları, eksik sahnel
 ```bash
 pip install -r requirements.txt     # ffmpeg de kurulu olmalı
 python3 scripts/render.py           # output/video.mp4 (sessiz)
-bash scripts/build_audio.sh         # output/bolum-01-demo.mp4 (sesli)
+bash scripts/build_audio.sh         # videolar/001-buyuk-ikramiye/video.mp4 (sesli)
 python3 scripts/render.py 7.0 18    # sadece o saniyelerden test karesi çıkarır
 ```
 
@@ -41,3 +41,11 @@ Fontlar: Inter ExtraBold (altyazı), Anton (başlık), DejaVu Sans Mono (etiketl
 2. Metni ElevenLabs'ta seslendir, kelime zamanlamalarını al.
 3. `render.py` içinde `CAPS` (altyazı zamanları), `SCENES` (sahne aralıkları) ve kart metinlerini güncelle.
 4. `build_audio.sh` içindeki `CUTS` zamanlarını sahne kesimlerine eşitle.
+
+## Instagram'a yayın
+
+- Bölüm klasörü: `videolar/NNN-ad/` → `video.mp4`, `kapak.jpg`, `aciklama.txt`.
+- Kullanıcı "paylaş" deyince klasöre `KULLANICI_ONAYI` eklenir ve push edilir; `.github/workflows/yayinla.yml`
+  `araclar/instagram_yukle.py` ile Reels olarak yükler, sonucu `yayin.json`'a yazar.
+- Gerekli secret: `IG_ACCESS_TOKEN` (isteğe bağlı `IG_USER_ID`). @cizgikesitai ve @dumanlikent.ai'ye paylaşım kilitli.
+- Kapak ve profil fotoğrafı: `python3 scripts/brand.py` (profil: `assets/profil.png`, Instagram'dan elle yüklenir).

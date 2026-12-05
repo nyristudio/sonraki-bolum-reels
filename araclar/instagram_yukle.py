@@ -1,0 +1,106 @@
+"""Onaylı ve henüz yayınlanmamış bölümleri Instagram'a Reels olarak gönderir.
+
+GitHub Actions içinde çalışır (bkz. .github/workflows/yayinla.yml).
+Gizli anahtar: IG_ACCESS_TOKEN (depo Secrets; isteğe bağlı IG_USER_ID). Koda yazılmaz.
+
+Bir bölüm şu durumda yayınlanır:
+  videolar/<bölüm>/KULLANICI_ONAYI var  (kullanıcı "paylaş" dedi)
+  videolar/<bölüm>/yayin.json yok       (daha önce yayınlanmamış)
+Video ve kapak GitHub'ın herkese açık ham dosya adresiyle Instagram'a verilir.
+
+Kilit: diğer projelerin hesaplarına (@cizgikesitai, @dumanlikent.ai) asla paylaşım yapılmaz.
+"""
+import glob, json, os, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
+
+YASAK = {"cizgikesitai", "dumanlikent.ai"}
+TOKEN = "".join(os.environ.get("IG_ACCESS_TOKEN", "").split()).strip("'\"")
+API = ("https://graph.instagram.com/v21.0" if TOKEN.startswith("IG")
+       else "https://graph.facebook.com/v21.0")
+IG_USER_ID = os.environ.get("IG_USER_ID", "").strip()
+REPO = os.environ.get("GITHUB_REPOSITORY", "nyristudio/sonraki-bolum-reels")
+
+
+def call(method, path, soft=False, **params):
+    params["access_token"] = TOKEN
+    q = urllib.parse.urlencode(params)
+    req = (urllib.request.Request(f"{API}/{path}?{q}") if method == "GET"
+           else urllib.request.Request(f"{API}/{path}", data=q.encode(), method="POST"))
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        msg = e.read().decode()[:500]
+        if soft:
+            return {"error": msg}
+        sys.exit(f"Instagram hatası ({path}): {msg}")
+
+
+def public_url(path, sha):
+    return f"https://raw.githubusercontent.com/{REPO}/{sha}/{path}"
+
+
+def find_account():
+    global API
+    if API.endswith("graph.instagram.com/v21.0"):
+        r = call("GET", "me", fields="user_id,username")
+        return str(r.get("user_id", "")), r.get("username")
+    pr = call("GET", "me/accounts", soft=True, fields="name,instagram_business_account{id,username}")
+    igs = [p["instagram_business_account"] for p in pr.get("data", []) if p.get("instagram_business_account")]
+    print("Anahtarın gördüğü Instagram hesapları:", [a.get("username") for a in igs])
+    aday = [a for a in igs if a.get("username") not in YASAK]
+    if len(aday) == 1:
+        return aday[0]["id"], aday[0].get("username")
+    if len(aday) > 1:
+        sys.exit("Birden fazla hesap var; IG_USER_ID secret'ını ekleyin.")
+    API = "https://graph.instagram.com/v21.0"  # Instagram girişi anahtarı olabilir
+    r = call("GET", "me", soft=True, fields="user_id,username")
+    return str(r.get("user_id", "")), r.get("username")
+
+
+def publish(folder, sha, uid):
+    caption = open(os.path.join(folder, "aciklama.txt"), encoding="utf-8").read().strip()
+    box = call("POST", f"{uid}/media", media_type="REELS",
+               video_url=public_url(f"{folder}/video.mp4", sha),
+               cover_url=public_url(f"{folder}/kapak.jpg", sha),
+               caption=caption, share_to_feed="true")
+    cid = box["id"]
+    print(folder, "→ kapsayıcı", cid)
+    for _ in range(90):
+        info = call("GET", cid, fields="status_code,status")
+        st = info.get("status_code")
+        print("  durum:", st, info.get("status", ""))
+        if st == "FINISHED":
+            break
+        if st in ("ERROR", "EXPIRED"):
+            sys.exit(f"Instagram videoyu işleyemedi: {folder}")
+        time.sleep(10)
+    res = call("POST", f"{uid}/media_publish", creation_id=cid)
+    link = call("GET", res["id"], fields="permalink").get("permalink")
+    print("  yayınlandı:", link)
+    with open(os.path.join(folder, "yayin.json"), "w") as f:
+        json.dump({"media_id": res["id"], "link": link,
+                   "zaman": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())}, f, ensure_ascii=False, indent=1)
+
+
+def main():
+    global IG_USER_ID
+    todo = sorted(d for d in glob.glob("videolar/*")
+                  if os.path.exists(f"{d}/KULLANICI_ONAYI") and not os.path.exists(f"{d}/yayin.json"))
+    if not todo:
+        print("Yayınlanacak yeni bölüm yok."); return
+    if not TOKEN:
+        sys.exit("IG_ACCESS_TOKEN secret'ı bu depoda tanımlı değil. Bekleyen: " + ", ".join(todo))
+    if not IG_USER_ID:
+        IG_USER_ID, _ = find_account()
+    if not IG_USER_ID:
+        sys.exit("Instagram hesabı bulunamadı; IG_USER_ID secret'ını ekleyin.")
+    name = call("GET", IG_USER_ID, fields="username").get("username")
+    print("Hesap:", name, "| API:", API)
+    if name in YASAK:
+        sys.exit(f"Bu anahtar @{name} hesabını gösteriyor; bu projenin videoları oraya atılmaz.")
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    publish(todo[0], sha, IG_USER_ID)  # her çalışmada en fazla 1 Reels
+
+
+if __name__ == "__main__":
+    main()

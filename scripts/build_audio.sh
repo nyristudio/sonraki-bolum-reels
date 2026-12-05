@@ -29,6 +29,6 @@ INPUTS+=(-i "$TMP/boom.wav"); F="$F;[$i]adelay=9300|9300[bm]"; L="$L[bm]"; i=$((
 
 ffmpeg -v error -y "${INPUTS[@]}" -filter_complex "$F;${L}amix=inputs=$i:normalize=0,alimiter=limit=0.95[a]" \
   -map "[a]" -ac 2 -ar 44100 "$TMP/mix.wav"
-ffmpeg -v error -y -i output/video.mp4 -i "$TMP/mix.wav" -c:v copy -c:a aac -b:a 192k -shortest output/bolum-01-demo.mp4
+ffmpeg -v error -y -i output/video.mp4 -i "$TMP/mix.wav" -c:v copy -c:a aac -b:a 192k -shortest videolar/001-buyuk-ikramiye/video.mp4
 rm -rf "$TMP"
-echo "Hazır: output/bolum-01-demo.mp4"
+echo "Hazır: videolar/001-buyuk-ikramiye/video.mp4"
