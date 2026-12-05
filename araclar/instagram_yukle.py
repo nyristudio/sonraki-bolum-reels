@@ -103,4 +103,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # Sonucu depoya not düşer (Actions kayıtları dışarıdan okunamadığı için)
+    try:
+        main()
+        durum = "OK"
+    except SystemExit as e:
+        durum = f"HATA: {e}"
+        raise
+    finally:
+        os.makedirs("videolar", exist_ok=True)
+        with open("videolar/son_durum.txt", "w", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()) + " | " + durum + "\n")
