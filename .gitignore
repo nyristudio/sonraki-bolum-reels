@@ -1,0 +1,4 @@
+output/video.mp4
+output/test_*.jpg
+__pycache__/
+.env
