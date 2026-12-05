@@ -8,11 +8,13 @@ Bir bölüm şu durumda yayınlanır:
   videolar/<bölüm>/yayin.json yok       (daha önce yayınlanmamış)
 Video ve kapak GitHub'ın herkese açık ham dosya adresiyle Instagram'a verilir.
 
-Kilit: diğer projelerin hesaplarına (@cizgikesitai, @dumanlikent.ai) asla paylaşım yapılmaz.
+Kilit: diğer projelerin hesaplarına (@cizgikesitai, @dumanlikent.ai); yalnızca @milyonlukhikaye.ai asla paylaşım yapılmaz.
 """
 import glob, json, os, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
 
 TESHIS = []
+HEDEF = "milyonlukhikaye.ai"  # bu projenin TEK hesabı
+BILINEN_ID = ["17841427421688330"]  # business_discovery için başlangıç noktası
 YASAK = {"cizgikesitai", "dumanlikent.ai"}
 TOKEN = "".join(os.environ.get("IG_ACCESS_TOKEN", "").split()).strip("'\"")
 API = ("https://graph.instagram.com/v21.0" if TOKEN.startswith("IG")
@@ -57,7 +59,14 @@ def find_account():
                       f"izinler={[p.get('permission') for p in perm.get('data', []) if p.get('status') == 'granted']}")
         if me.get("instagram_business_account"):
             igs = [me["instagram_business_account"]]
-    aday = [a for a in igs if a.get("username") not in YASAK]
+    aday = [a for a in igs if a.get("username") == HEDEF]
+    if not aday:  # hedef hesabı kullanıcı adından bul
+        for kaynak in BILINEN_ID:
+            r = call("GET", kaynak, soft=True, fields=f"business_discovery.username({HEDEF}){{id,username}}")
+            bd = r.get("business_discovery")
+            TESHIS.append(f"discovery {kaynak}: {bd or str(r.get('error',''))[:140]}")
+            if bd and bd.get("id"):
+                aday = [bd]; break
     if len(aday) == 1:
         return aday[0]["id"], aday[0].get("username")
     if len(aday) > 1:
@@ -107,8 +116,8 @@ def main():
         sys.exit("Instagram hesabı bulunamadı; IG_USER_ID secret'ını ekleyin.")
     name = call("GET", IG_USER_ID, fields="username").get("username")
     print("Hesap:", name, "| API:", API)
-    if name in YASAK:
-        sys.exit(f"Bu anahtar @{name} hesabını gösteriyor; bu projenin videoları oraya atılmaz.")
+    if name != HEDEF or name in YASAK:
+        sys.exit(f"Hesap @{name}; bu projenin videoları yalnızca @{HEDEF} hesabına atılır.")
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     publish(todo[0], sha, IG_USER_ID)  # her çalışmada en fazla 1 Reels
 
