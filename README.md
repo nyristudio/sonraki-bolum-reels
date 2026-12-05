@@ -49,3 +49,8 @@ Fontlar: Inter ExtraBold (altyazı), Anton (başlık), DejaVu Sans Mono (etiketl
   `araclar/instagram_yukle.py` ile Reels olarak yükler, sonucu `yayin.json`'a yazar.
 - Gerekli secret: `IG_ACCESS_TOKEN` (isteğe bağlı `IG_USER_ID`). @cizgikesitai ve @dumanlikent.ai'ye paylaşım kilitli; yalnızca @milyonlukhayat.ai (17841423072928479).
 - Kapak ve profil fotoğrafı: `python3 scripts/brand.py` (profil: `assets/profil.png`, Instagram'dan elle yüklenir).
+
+## Ekran düzeni kuralları
+
+- Üstteki sayaç ekranı (NAKİT / ARAYAN / DİKKAT) Instagram arayüzünün altında kalmasın: `HUD_Y = 320`, kenar boşluğu 60 px.
+- Altyazılar y≈1440, seçim butonları y≈1640 (alttaki açıklama/kullanıcı adı alanının üstünde).

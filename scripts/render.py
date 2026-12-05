@@ -64,19 +64,22 @@ def draw_caption(img, t, y=1440):
             return
 
 hudl = font(F_MONO, 22); hudv = font(F_CAP, 40)
+# HUD Instagram'ın üst arayüzünün (başlık, kamera simgesi) altında kalsın: güvenli bölge y>=300, kenarlar 60 px
+HUD_Y = 320
 def draw_hud(img, arayan, dikkat, gun="1. GÜN"):
     ov = Image.new("RGBA", (W, H), (0,0,0,0)); d = ImageDraw.Draw(ov)
-    boxes = [("NAKİT", "₺100.000.000", 40, 440), ("ARAYAN", f"{arayan}", 496, 260), ("DİKKAT", f"%{dikkat}", 772, 268)]
+    y0 = HUD_Y
+    boxes = [("NAKİT", "₺100.000.000", 60, 420), ("ARAYAN", f"{arayan}", 500, 250), ("DİKKAT", f"%{dikkat}", 770, 250)]
     for lab, val, x, w in boxes:
-        d.rounded_rectangle((x, 120, x+w, 222), 14, fill=(10,10,14,200))
-        d.text((x+20, 132), lab, font=hudl, fill=(200,200,200,255))
+        d.rounded_rectangle((x, y0, x+w, y0+104), 16, fill=(10,10,14,210))
+        d.text((x+20, y0+12), lab, font=hudl, fill=(200,200,200,255))
         col = (255,255,255,255) if lab != "DİKKAT" or dikkat == 0 else MAG+(255,)
-        d.text((x+20, 162), val, font=hudv, fill=col)
+        d.text((x+20, y0+42), val, font=hudv, fill=col)
         if lab == "DİKKAT":
-            d.rectangle((x+20, 212, x+w-20, 216), fill=(60,60,60,255))
-            d.rectangle((x+20, 212, x+20+(w-40)*dikkat/100, 216), fill=MAG+(255,))
-    d.rounded_rectangle((40, 240, 168, 284), 8, fill=MAG+(255,))
-    d.text((58, 248), gun, font=font(F_MONO, 24), fill=(255,255,255,255))
+            d.rectangle((x+20, y0+92, x+w-20, y0+96), fill=(60,60,60,255))
+            d.rectangle((x+20, y0+92, x+20+(w-40)*dikkat/100, y0+96), fill=MAG+(255,))
+    d.rounded_rectangle((60, y0+120, 188, y0+164), 8, fill=MAG+(255,))
+    d.text((78, y0+128), gun, font=font(F_MONO, 24), fill=(255,255,255,255))
     img.paste(ov, (0,0), ov)
 
 def vignette():
