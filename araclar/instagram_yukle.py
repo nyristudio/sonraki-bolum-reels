@@ -50,6 +50,13 @@ def find_account():
     print("Anahtarın gördüğü Instagram hesapları:", [a.get("username") for a in igs])
     TESHIS.append(f"anahtar ilk2={TOKEN[:2]} uzunluk={len(TOKEN)}; FB hesaplar={[a.get('username') for a in igs]}; "
                   f"FB sayfa={len(pr.get('data', []))}; FB hata={str(pr.get('error',''))[:160]}")
+    if not igs:  # anahtar bir Sayfa anahtarı olabilir: me = sayfa
+        me = call("GET", "me", soft=True, fields="id,name,instagram_business_account{id,username}")
+        perm = call("GET", "me/permissions", soft=True)
+        TESHIS.append(f"me={{k: v for k, v in me.items() if k != 'error'}} hata={str(me.get('error',''))[:120]}; "
+                      f"izinler={[p.get('permission') for p in perm.get('data', []) if p.get('status') == 'granted']}")
+        if me.get("instagram_business_account"):
+            igs = [me["instagram_business_account"]]
     aday = [a for a in igs if a.get("username") not in YASAK]
     if len(aday) == 1:
         return aday[0]["id"], aday[0].get("username")
