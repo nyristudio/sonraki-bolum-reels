@@ -1,0 +1,33 @@
+name: Yorumları say (SAKLA / HARCA)
+
+on:
+  push:
+    branches: [main]
+    paths: ["istek/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-yayin
+  cancel-in-progress: false
+
+jobs:
+  yorumlar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Yorumları çek ve oyları say
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python3 araclar/yorumlari_al.py
+      - name: Sonucu depoya yaz
+        run: |
+          if [ -n "$(git status --porcelain videolar)" ]; then
+            git config user.name "yayinci-npc"
+            git config user.email "yayinci-npc@users.noreply.github.com"
+            git add videolar
+            git commit -m "Yorum sayımı [skip ci]"
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 5; done
+          fi
