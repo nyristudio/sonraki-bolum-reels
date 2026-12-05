@@ -1,1 +1,1 @@
-2026-12-05 19:07 UTC | HATA: Instagram hesabı bulunamadı; IG_USER_ID secret'ını ekleyin.
+2026-12-05 19:08 UTC | HATA: Instagram hesabı bulunamadı; IG_USER_ID secret'ını ekleyin. | anahtar ilk2=EA uzunluk=262; FB hesaplar=[]; FB sayfa=0; FB hata= ; IG giriş: None / hata={"error":{"message":"Invalid OAuth access token - Cannot parse access token","type":"OAuthException","code":190,"fbtrace_id":"ADL49qWE3N5YofRqQEKyw-L"}}
