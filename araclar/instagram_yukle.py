@@ -12,6 +12,7 @@ Kilit: diğer projelerin hesaplarına (@cizgikesitai, @dumanlikent.ai) asla payl
 """
 import glob, json, os, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
 
+TESHIS = []
 YASAK = {"cizgikesitai", "dumanlikent.ai"}
 TOKEN = "".join(os.environ.get("IG_ACCESS_TOKEN", "").split()).strip("'\"")
 API = ("https://graph.instagram.com/v21.0" if TOKEN.startswith("IG")
@@ -47,6 +48,8 @@ def find_account():
     pr = call("GET", "me/accounts", soft=True, fields="name,instagram_business_account{id,username}")
     igs = [p["instagram_business_account"] for p in pr.get("data", []) if p.get("instagram_business_account")]
     print("Anahtarın gördüğü Instagram hesapları:", [a.get("username") for a in igs])
+    TESHIS.append(f"anahtar ilk2={TOKEN[:2]} uzunluk={len(TOKEN)}; FB hesaplar={[a.get('username') for a in igs]}; "
+                  f"FB sayfa={len(pr.get('data', []))}; FB hata={str(pr.get('error',''))[:160]}")
     aday = [a for a in igs if a.get("username") not in YASAK]
     if len(aday) == 1:
         return aday[0]["id"], aday[0].get("username")
@@ -54,6 +57,7 @@ def find_account():
         sys.exit("Birden fazla hesap var; IG_USER_ID secret'ını ekleyin.")
     API = "https://graph.instagram.com/v21.0"  # Instagram girişi anahtarı olabilir
     r = call("GET", "me", soft=True, fields="user_id,username")
+    TESHIS.append(f"IG giriş: {r.get('username')} / hata={str(r.get('error',''))[:160]}")
     return str(r.get("user_id", "")), r.get("username")
 
 
@@ -108,7 +112,7 @@ if __name__ == "__main__":
         main()
         durum = "OK"
     except SystemExit as e:
-        durum = f"HATA: {e}"
+        durum = f"HATA: {e} | " + " ; ".join(TESHIS)
         raise
     finally:
         os.makedirs("videolar", exist_ok=True)
