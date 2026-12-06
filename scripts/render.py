@@ -112,7 +112,7 @@ def scene_C(t, lt, L):  # title card
     lines = [("HERKES", (255,255,255)), ("SENİ", (255,255,255)), ("ARAYACAK", MAG)]
     for i, (ln, c) in enumerate(lines):
         p = back((lt - 0.12*i)/0.35)
-        if p <= 0: continue
+        if p <= 0.001: continue
         layer = Image.new("RGBA", (W, 260), (0,0,0,0))
         ImageDraw.Draw(layer).text((W/2, 130), ln, font=titf, fill=c+(255,), anchor="mm", stroke_width=6, stroke_fill=(0,0,0,255))
         s = 0.6 + 0.4*p
@@ -169,7 +169,7 @@ def scene_G(t, lt, L):  # choice
     img = kb(kitchen, 0.50, 0.40, kitchen.height*0.55, kitchen.height*0.47, lt/L)
     img = grade(img, 0.8); draw_hud(img, 247, 35, "2. GÜN")
     p = back((lt-0.35)/0.45)
-    if p > 0:
+    if p > 0.001:
         ov = Image.new("RGBA", (W, H), (0,0,0,0)); d = ImageDraw.Draw(ov)
         oy = (1-p)*260
         d.rounded_rectangle((280, 1570+oy, 800, 1618+oy), 10, fill=(15,15,15,230))

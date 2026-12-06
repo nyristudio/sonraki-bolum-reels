@@ -21,7 +21,7 @@ def vignette(img, strength=0.6):
     return Image.fromarray(np.clip(np.asarray(img).astype(np.float32)*m, 0, 255).astype(np.uint8))
 
 # ---------- KAPAK ----------
-def cover(out):
+def cover(out, etiket="BÖLÜM 1", l1="100 MİLYON", l2="KAZANDIN", alt="Şimdi ne yapacaksın?", b1="SAKLA", b2="HARCA"):
     W, H = 1080, 1920
     # karakter alt yarıda, üst kısım başlık için koyu
     x0, x1, y0, y1 = 380*2, 1000*2, 100*2, 768*2
@@ -41,15 +41,15 @@ def cover(out):
         d.text(((W-(bb[2]-bb[0]))/2-bb[0], y), txt, font=font, fill=fill, stroke_width=stroke, stroke_fill=(0, 0, 0))
     # bölüm etiketi
     d.rounded_rectangle((W/2-150, 200, W/2+150, 256), 10, fill=MAG)
-    center(208, "BÖLÜM 1", f(MONO, 36), (255, 255, 255))
-    center(280, "100 MİLYON", f(ANTON, 190), (255, 255, 255), 8)
-    center(490, "KAZANDIN", f(ANTON, 190), MAG, 8)
-    center(725, "Şimdi ne yapacaksın?", f(INTER, 58), (255, 255, 255), 6)
+    center(208, etiket, f(MONO, 36), (255, 255, 255))
+    center(280, l1, f(ANTON, 190), (255, 255, 255), 8)
+    center(490, l2, f(ANTON, 190), MAG, 8)
+    center(725, alt, f(INTER, 58), (255, 255, 255), 6)
     # alt seçim butonları
     d.rounded_rectangle((60, 1600, 520, 1730), 18, fill=(250, 248, 244))
-    d.text((290, 1665), "SAKLA", font=f(INTER, 70), fill=(15, 15, 15), anchor="mm")
+    d.text((290, 1665), b1, font=f(INTER, 70), fill=(15, 15, 15), anchor="mm")
     d.rounded_rectangle((560, 1600, 1020, 1730), 18, fill=MAG)
-    d.text((790, 1665), "HARCA", font=f(INTER, 70), fill=(255, 255, 255), anchor="mm")
+    d.text((790, 1665), b2, font=f(INTER, 70), fill=(255, 255, 255), anchor="mm")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     img.save(out, quality=92)
 
@@ -73,5 +73,6 @@ def profile(out):
 
 if __name__ == "__main__":
     cover("videolar/001-buyuk-ikramiye/kapak.jpg")
+    cover("videolar/002-kirmizi-araba/kapak.jpg", "BÖLÜM 2", "KAPIDA", "TEYZEN VAR", "Açacak mısın?", "AÇ", "AÇMA")
     profile("assets/profil.png")
     print("ok")
