@@ -89,6 +89,14 @@ def find_account():
 
 def publish(folder, sha, uid):
     caption = open(os.path.join(folder, "aciklama.txt"), encoding="utf-8").read().strip()
+    try:  # 5 etiket sınırı, görünmez karakter, em dash (araclar/aciklama_kontrol.py)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from aciklama_kontrol import temizle
+        caption, notlar = temizle(caption)
+        for n in notlar:
+            print("  açıklama:", n)
+    except Exception as e:  # noqa - denetim hatası yayını durdurmaz
+        print("  açıklama denetimi atlandı:", e)
     box = call("POST", f"{uid}/media", media_type="REELS",
                video_url=public_url(f"{folder}/video.mp4", sha),
                cover_url=public_url(f"{folder}/kapak.jpg", sha),

@@ -51,6 +51,17 @@ Fontlar: Inter ExtraBold (altyazı), Anton (başlık), DejaVu Sans Mono (etiketl
 - Gerekli secret: `IG_ACCESS_TOKEN` (isteğe bağlı `IG_USER_ID`). Paylaşım yalnızca @cizgiseltarihai hesabına (Küfürlü Tarih serisi); @cizgikesitai, @dumanlikent.ai ve @milyonlukhayat.ai'ye kilitli.
 - Kapak ve profil fotoğrafı: `python3 scripts/brand.py` (profil: `assets/profil.png`, Instagram'dan elle yüklenir).
 
+## Anlatım ve açıklama kuralları (instagram-agent-skill'den uyarlandı, 2026-12-11)
+
+- **Kanca ilk 2 saniyede:** ilk cümle ~6 kelime, sahnenin ortasından başlar ("Bir çay alabilir miyim?" düzeni);
+  tarih/yer bilgisiyle ya da "bugün size..." diye açma. Sayı ya da absürt sonuç varsa öne koy.
+- **Ekrandaki kanca yazısı** ilk karede, en fazla 6 kelime. Güvenli alan: y 230–1440, sağdaki 230 px boş.
+- **Bir bölüm = bir olay.** Görüntü her ~4 saniyede değişsin. **Döngü:** son cümle ilk cümleden bir kelimeyi tekrarlasın.
+- **aciklama.txt:** ilk satır kanca (≤125 karakter), sonra bölüm satırı ve tek bir çağrı, uyarı satırları, en sonda
+  **3–5 konu etiketi** (#reels/#keşfet gibi genel etiket yok; Instagram 18.12.2025'ten beri 5'ten fazlasını saymıyor).
+  Paketlerken `python3 araclar/aciklama_kontrol.py videolar/NNN-ad` → HAZIR ya da BAK olmalı. Yükleyici de fazla
+  etiketi, görünmez karakterleri ve em dash'i Instagram'a göndermeden temizler.
+
 ## Ekran düzeni kuralları
 
 - Üstteki sayaç ekranı (NAKİT / ARAYAN / DİKKAT) Instagram arayüzünün altında kalmasın: `HUD_Y = 320`, kenar boşluğu 60 px.
