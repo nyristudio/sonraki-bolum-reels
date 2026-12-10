@@ -48,7 +48,7 @@ Fontlar: Inter ExtraBold (altyazı), Anton (başlık), DejaVu Sans Mono (etiketl
 - Kullanıcı "paylaş" deyince klasöre `KULLANICI_ONAYI` eklenir ve push edilir; `.github/workflows/yayinla.yml`
   `araclar/instagram_yukle.py` ile Reels olarak yükler, sonucu `yayin.json`'a yazar.
 - Zamanlama: `yayinla.yml` her gün İstanbul saatiyle 09:00'dan başlayıp 2 saat arayla (09, 11, 13, 15, 17, 19) çalışır; her çalışmada sıradaki onaylı ve yayınlanmamış 1 bölümü (klasör adı sırasıyla) paylaşır. Toplu video eklerken commit mesajına `[skip ci]` yaz ki push anında yayın tetiklenmesin.
-- Gerekli secret: `IG_ACCESS_TOKEN` (isteğe bağlı `IG_USER_ID`). @cizgikesitai ve @dumanlikent.ai'ye paylaşım kilitli; yalnızca @milyonlukhayat.ai (17841423072928479).
+- Gerekli secret: `IG_ACCESS_TOKEN` (isteğe bağlı `IG_USER_ID`). Paylaşım yalnızca @cizgiseltarihai hesabına (Küfürlü Tarih serisi); @cizgikesitai, @dumanlikent.ai ve @milyonlukhayat.ai'ye kilitli.
 - Kapak ve profil fotoğrafı: `python3 scripts/brand.py` (profil: `assets/profil.png`, Instagram'dan elle yüklenir).
 
 ## Ekran düzeni kuralları

@@ -8,18 +8,18 @@ Bir bölüm şu durumda yayınlanır:
   videolar/<bölüm>/yayin.json yok       (daha önce yayınlanmamış)
 Video ve kapak GitHub'ın herkese açık ham dosya adresiyle Instagram'a verilir.
 
-Kilit: diğer projelerin hesaplarına (@cizgikesitai, @dumanlikent.ai); yalnızca @milyonlukhayat.ai asla paylaşım yapılmaz.
+Kilit: yalnızca @cizgiseltarihai hesabına paylaşılır; @cizgikesitai, @dumanlikent.ai ve @milyonlukhayat.ai'ye asla.
 """
 import glob, json, os, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
 
 TESHIS = []
-HEDEF = "milyonlukhayat.ai"  # bu projenin TEK hesabı
+HEDEF = "cizgiseltarihai"  # bu deponun TEK hesabı (tarih serisi; kullanıcı onayı 2026-12-10 23:01)
 BILINEN_ID = ["17841427421688330"]  # business_discovery için başlangıç noktası
-YASAK = {"cizgikesitai", "dumanlikent.ai"}
+YASAK = {"cizgikesitai", "dumanlikent.ai", "milyonlukhayat.ai"}
 TOKEN = "".join(os.environ.get("IG_ACCESS_TOKEN", "").split()).strip("'\"")
 API = ("https://graph.instagram.com/v21.0" if TOKEN.startswith("IG")
        else "https://graph.facebook.com/v21.0")
-IG_USER_ID = os.environ.get("IG_USER_ID", "").strip() or "17841423072928479"  # @milyonlukhayat.ai
+IG_USER_ID = os.environ.get("IG_USER_ID", "").strip()  # secret yoksa hesap otomatik bulunur
 REPO = os.environ.get("GITHUB_REPOSITORY", "nyristudio/sonraki-bolum-reels")
 
 
