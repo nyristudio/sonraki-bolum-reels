@@ -19,7 +19,7 @@ YASAK = {"cizgikesitai", "dumanlikent.ai", "milyonlukhayat.ai"}
 TOKEN = "".join(os.environ.get("IG_ACCESS_TOKEN", "").split()).strip("'\"")
 API = ("https://graph.instagram.com/v21.0" if TOKEN.startswith("IG")
        else "https://graph.facebook.com/v21.0")
-IG_USER_ID = os.environ.get("IG_USER_ID", "").strip()  # secret yoksa hesap otomatik bulunur
+IG_USER_ID = os.environ.get("IG_USER_ID", "").strip() or "17841423072928479"  # @cizgiseltarihai (eski adı @milyonlukhayat.ai)
 REPO = os.environ.get("GITHUB_REPOSITORY", "nyristudio/sonraki-bolum-reels")
 
 
