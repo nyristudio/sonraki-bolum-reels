@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   schedule:
     # Her gün İstanbul 09:00, 11:00, 13:00, 15:00, 17:00, 19:00 (UTC+3) — her çalışmada sıradaki 1 video
-    - cron: "0 6,8,10,12,14,16 * * *"
+    - cron: "7 6,8,10,12,14,16 * * *"
 
 permissions:
   contents: write
