@@ -10,7 +10,7 @@ Video ve kapak GitHub'ın herkese açık ham dosya adresiyle Instagram'a verilir
 
 Kilit: yalnızca @cizgiseltarihai hesabına paylaşılır; @cizgikesitai, @dumanlikent.ai ve @milyonlukhayat.ai'ye asla.
 """
-import glob, json, os, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
+import calendar, glob, json, os, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
 
 TESHIS = []
 HEDEF = "cizgiseltarihai"  # bu deponun TEK hesabı (tarih serisi; kullanıcı onayı 2026-12-10 23:01)
@@ -126,6 +126,16 @@ def main():
                   if os.path.exists(f"{d}/KULLANICI_ONAYI") and not os.path.exists(f"{d}/yayin.json"))
     if not todo:
         print("Yayınlanacak yeni bölüm yok."); return
+    # Çift paylaşım koruması: son yayından 90 dk geçmediyse bekle (ZORLA=true hariç)
+    son = 0
+    for y in glob.glob("videolar/*/yayin.json"):
+        try:
+            z = json.load(open(y)).get("zaman", "")
+            son = max(son, calendar.timegm(time.strptime(z, "%Y-%m-%d %H:%M UTC")))
+        except Exception:
+            pass
+    if os.environ.get("ZORLA", "").lower() != "true" and time.time() - son < 90 * 60:
+        print("Son yayından 90 dk geçmedi; bu tur atlandı."); return
     if not TOKEN:
         sys.exit("IG_ACCESS_TOKEN secret'ı bu depoda tanımlı değil. Bekleyen: " + ", ".join(todo))
     if not IG_USER_ID:
